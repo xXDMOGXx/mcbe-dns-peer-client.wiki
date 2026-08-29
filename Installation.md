@@ -21,7 +21,7 @@ const dns = createBedrockClient({
 });
 ```
 
-`createBedrockClient` loads pair booleans from **your** pack’s world dynamic properties once. Pass `{ onFingerprint }` only if you want match/miss for your own diagnostics (optional).
+`createBedrockClient` loads pair status from **your** pack’s world dynamic properties on load. Fingerprint is based on a hash of your added adapters. Pass `{ onFingerprint }` only if you want match/miss for your own diagnostics (optional).
 
 ## npm (when published)
 
