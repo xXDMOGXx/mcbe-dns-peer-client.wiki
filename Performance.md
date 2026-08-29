@@ -5,7 +5,7 @@ DNS is cheap if you only talk when a machine is paired and a job needs work. Spa
 ## Pair gate
 
 - Track pair with `onPair` / `onUnpair` / `isPaired`. `createBedrockClient` already loads latches once — do **not** call `getDynamicPropertyIds` on the request path.
-- Do not `requestEnergy`, `outputsReady`, or run a per-tick job loop on unpaired cells.
+- Do not `outputsReady` or run a per-tick job loop on unpaired cells.
 - `forgetPair` on **your** machine break and on `unpaired` replies.
 
 ## Jobs and I/O
@@ -16,9 +16,13 @@ DNS is cheap if you only talk when a machine is paired and a job needs work. Spa
 
 ## Energy (`"ipc"`)
 
-- One `requestEnergy` per energy tick per machine, `n` = watts needed **this tick**. Batch that tick’s demand into one invoke; do not 1 W × 10 or overlapping `await`s.
-- Do not pre-pay a 3-second job. No UPS hold across ticks.
-- `"dorios"`: do not IPC-request; DNS writes the tank on its write lane.
+- `subscribeEnergy(at, wantPerTick)` while paired and the buffer is not full (even with no job). `wantPerTick` is usually remaining room.
+- `subscribeEnergyDeposit(adapter, canPushPerTick)` while you have surplus to push into DNS.
+- One offer invoke and one collect invoke per addon per tick that has lines — you do not invoke per machine per tick.
+- Bounce watts you cannot store. Send less than allocated on collect if you cannot give that much.
+- Unsubscribe when full / empty / unpair / your block break.
+- One-shot: subscribe, handle that locator on the next offer/collect, unsubscribe.
+- `"dorios"`: do not subscribe; DNS writes the tank.
 
 ## Register
 
@@ -27,5 +31,5 @@ DNS is cheap if you only talk when a machine is paired and a job needs work. Spa
 
 ## Locators
 
-- Storage/craft: Gateway only. Energy battery ops: Power Adapter only. Machine energy/outputs/wake: **your** cell.
+- Storage/craft: Gateway only (`hasTag("xxdmogxx_dns:gateway")`). Energy stock / take / push: Power Adapter (`hasTag("xxdmogxx_dns:energy_port")`). Machine take/outputs/wake: **your** cell.
 - Never persist Interface or Power Adapter positions.

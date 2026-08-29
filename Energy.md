@@ -1,5 +1,9 @@
 # Energy
 
+Public drop-in: [mcbe-dns-peer-client](https://github.com/xXDMOGXx/mcbe-dns-peer-client) (`dns-peer-client.js` from that repo’s Releases). Copy `mcbe-ipc` into your pack.
+
+Find locators with `block.hasTag("xxdmogxx_dns:gateway")` or `block.hasTag("xxdmogxx_dns:energy_port")`. Power Adapter also has `dorios:energy` for UtilityCraft cables.
+
 ## Machine Interface (`energyProtocol`)
 
 Sneak-toggle **Power supply** on the Interface. You never name the Interface in IPC.
@@ -7,26 +11,45 @@ Sneak-toggle **Power supply** on the Interface. You never name the Interface in 
 | Value | Behavior |
 |-------|----------|
 | omit | Items only; no Interface energy |
-| `"dorios"` | DNS writes the paired cell’s `dorios:energy_container`. You do not `requestEnergy`. Writes are 20-laned |
-| `"ipc"` | You `requestEnergy(machineLocator, n)` at **your** cell. DNS pays **this energy tick** if the net can spare it (fair-split with other ipc drawers this tick). Not delayed to a dorios write lane |
+| `"dorios"` | DNS writes the paired cell’s `dorios:energy_container`. You do not subscribe. |
+| `"ipc"` | `subscribeEnergy` at **your** cell. DNS offers watts; you bounce what you cannot store. |
 | anything else | `register` fails (`unknown_energy_protocol`) |
 
+`register({ source })` is required. Pass `onEnergyOffer` / `onEnergyCollect` into `createBedrockClient`.
+
 ```ts
-const reply = await dns.requestEnergy(machine, 10);
-// unpaired → ok false, err "unpaired", n 0
-// paired, Power supply off / empty UPS / brownout → ok true, n 0 (still paired)
+const dns = createBedrockClient({
+  onEnergyOffer(items) {
+    return []; // empty = took all; bounce `{ at, n }` you cannot store
+  },
+  onEnergyCollect(items) {
+    return items; // send the allocated `n` (or less)
+  },
+});
+
+await dns.register({ source: "myaddon" });
+
+await dns.subscribeEnergy(machine, wantPerTick);
+await dns.subscribeEnergyDeposit(adapter, canPushPerTick);
+
+await dns.unsubscribeEnergy(machine);
+await dns.unsubscribeEnergyDeposit(adapter);
 ```
 
-Do not ask for a whole job’s energy up front. There is **no reservation** across ticks. Prefer **one** request per energy tick with the watts you need **this tick** (for example 10, not ten 1-watt invokes). Do not overlap `await` on the same cell every tick (fire-and-forget the invoke, advance your clock from last `n`).
+Subscribe `ok` false / `err` `"unpaired"`: drop the latch (`forgetPair`). A bounce of the whole offer means you took nothing that tick — that is not unpair.
 
-At most one outstanding request per pair per settle.
+**One-shot:** subscribe, on the next offer or collect handle that locator, then unsubscribe. There is no `energyDeposit` / `energyWithdraw` invoke.
 
-## Power Adapter (bulk watts)
+Unsubscribe take when the tank is full, on `onUnpair`, and on **your** block break. Unsubscribe deposit when you have no surplus.
 
-`energyStock` / `energyDeposit` / `energyWithdraw` `at` must be a **Power Adapter** on a power network. Gateway / Interface / cables return `no_energy_port`. Whole watts. No pair latch. Native Dorios energy cables attach to that block only.
+## Power Adapter
+
+`energyStock` `at` must be a Power Adapter on a power network (`hasTag("xxdmogxx_dns:energy_port")`). Gateway / Interface / cables return `no_energy_port`. Whole watts. No pair latch.
+
+Take: `subscribeEnergy(adapter, wantPerTick)`. Push: `subscribeEnergyDeposit(adapter, canPushPerTick)`.
 
 ```ts
 await dns.energyStock(adapter);
-await dns.energyDeposit(adapter, 100);
-await dns.energyWithdraw(adapter, 50);
+await dns.subscribeEnergy(adapter, 50);
+await dns.subscribeEnergyDeposit(adapter, 40);
 ```

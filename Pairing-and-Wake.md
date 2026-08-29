@@ -5,13 +5,13 @@ DNS `send`s `dnspeer.pair` / `dnspeer.unpair` at **your machine** Locator when t
 `createBedrockClient()` remembers that in your world DPs (load-once into RAM).
 
 ```ts
-dns.onPair((at) => { /* job may start; isPaired(at) is true */ });
-dns.onUnpair((at) => { /* stop requests; forgetPair is already applied by the client */ });
+dns.onPair((at) => {
+  void dns.subscribeEnergy(at, wantPerTick);
+});
+dns.onUnpair((at) => {
+  void dns.unsubscribeEnergy(at);
+});
 dns.onWake((at) => { /* insert landed, or drain moved items — check whether a job can start */ });
-
-if (dns.isPaired(machine)) {
-  await dns.requestEnergy(machine, 10);
-}
 
 const ready = await dns.outputsReady(machine);
 // unpaired → err "unpaired", no drain
@@ -22,4 +22,4 @@ const ready = await dns.outputsReady(machine);
 
 **`wake`**: after insert, and after a drain that **moved** items.
 
-**Your block break**: DNS cannot run your `onBreak`. Call `forgetPair(at)` and drop local job state. Also treat `err: "unpaired"` on `outputsReady` / `requestEnergy` as a stale latch (you were down when we unpaired).
+**Your block break**: DNS cannot run your `onBreak`. Call `forgetPair(at)`, `unsubscribeEnergy(at)`, and drop local job state. Also treat `err: "unpaired"` on `outputsReady` / `subscribeEnergy` as a stale latch (you were down when we unpaired).
