@@ -1,6 +1,6 @@
 # Energy
 
-Find locators with `block.hasTag("xxdmogxx_dns:energy_port")`. Power Adapter also has `dorios:energy` for UtilityCraft cables.
+Determine if a block is a power adapter with `block.hasTag("xxdmogxx_dns:energy_port")`. Power Adapter also has `dorios:energy` for UtilityCraft cables.
 
 ## Machine Interface (`energyProtocol`)
 
