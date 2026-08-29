@@ -6,7 +6,7 @@
 |-------|----------|
 | omit | Items only; no Interface energy |
 | `"dorios"` | DNS writes the paired cell’s `dorios:energy_container`. You do not subscribe. |
-| `"ipc"` | `subscribeEnergy` at **your** cell. DNS offers watts; you bounce what you cannot store. |
+| `"ipc"` | `subscribeEnergy` at **your** machine coords. DNS offers watts, you bounce what you can't store. |
 | anything else | `register` fails (`unknown_energy_protocol`) |
 
 `register({ source })` is required. Pass `onEnergyOffer` / `onEnergyCollect` into `createBedrockClient`.
