@@ -4,8 +4,6 @@ Determine if a block is a power adapter with `block.hasTag("xxdmogxx_dns:energy_
 
 ## Machine Interface (`energyProtocol`)
 
-Sneak-toggle **Power supply** on the Interface. You never name the Interface in IPC.
-
 | Value | Behavior |
 |-------|----------|
 | omit | Items only; no Interface energy |
