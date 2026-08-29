@@ -1,13 +1,14 @@
 # Gateway storage
 
-`stock`, `list`, `deposit`, `withdraw` use `at` = a **Gateway** block on a live data network. Drive, cable, or Interface locators return `err: "no_gateway"`. DNS resolves the cell in its graph (it does not `getBlock` on the op).
+For `stock`, `list`, `deposit`, `withdraw` use `at` = a **Gateway** block on a live data network. Any other block coord returns `err: "no_gateway"`.
 
-At most **64** items per deposit/withdraw.
+At most **64** items per deposit/withdraw. You are given the real ItemStack.
 
 ```ts
-const at = { d: "minecraft:overworld", x: 8, y: 64, z: -2 }; // Gateway
+const at = { d: "minecraft:overworld", x: 8, y: 64, z: -2 }; // Gateway coordinates
 const stock = await dns.stock(at, "minecraft:dirt"); // n = simple, u = unique total
-await dns.list(at, "minecraft:diamond_sword"); // items[] with snap
+// An array of items[]. Unique items return a snapshot (collection of allunqiue data like names, enchants, durability, etc)
+await dns.list(at, "minecraft:diamond_sword");
 await dns.deposit(at, dirtStack);
 const simple = await dns.withdraw(at, "minecraft:dirt", 8);
 const unique = await dns.withdraw(at, "minecraft:diamond_sword", 1, listSnap);
