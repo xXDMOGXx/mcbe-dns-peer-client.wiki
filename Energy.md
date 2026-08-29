@@ -1,7 +1,5 @@
 # Energy
 
-Determine if a block is a power adapter with `block.hasTag("xxdmogxx_dns:energy_port")`. Power Adapter also has `dorios:energy` for UtilityCraft cables.
-
 ## Machine Interface (`energyProtocol`)
 
 | Value | Behavior |
@@ -39,6 +37,8 @@ Subscribe `ok` false / `err` `"unpaired"`: drop the latch (`forgetPair`). A boun
 Unsubscribe take when the tank is full, on `onUnpair`, and on **your** block break. Unsubscribe deposit when you have no surplus.
 
 ## Power Adapter
+
+Determine if a block is a power adapter with `block.hasTag("xxdmogxx_dns:energy_port")`. Power Adapter also has `dorios:energy` for UtilityCraft cables.
 
 `energyStock` `at` must be a Power Adapter on a power network (`hasTag("xxdmogxx_dns:energy_port")`). Gateway / Interface / cables return `no_energy_port`. Whole watts. No pair latch.
 
