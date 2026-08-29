@@ -1,8 +1,8 @@
 # DNS peer client (schema 1)
 
-`@mcbe-dns-peer/client` lets another Minecraft Bedrock behavior pack use **Digitally Networked Storage** without listing the DNS pack UUID in `packDependencies`.
+`@mcbe-dns-peer/client` lets another Minecraft Bedrock behavior pack interact with **Digitally Networked Storage** when it's installed without requiring it to be.
 
-Enable both packs. If DNS is missing, `waitReady()` is false and you keep your own storage. There is no auth: a Gateway or a paired Machine Interface is the only gate.
+Enable both packs. If DNS is missing, `waitReady()` is false. There is no auth: a Gateway, Power Adapter, or a paired Machine Interface is the only gate to talk to the network.
 
 **Schema** is Int32 `1` on `dnspeer.ready` / `dnspeer.hello`. Each isolate still loads its own [`mcbe-ipc`](https://github.com/OmniacDev/MCBE-IPC).
 
@@ -10,9 +10,9 @@ Enable both packs. If DNS is missing, `waitReady()` is false and you keep your o
 |----------|-----|
 | Items / unique stacks / autocraft | A player-placed **Gateway** on that data network |
 | Your machine filled/drained by a Machine Interface | `addAdapter` + `register({ source })` |
-| Watts into/out of DNS | A **Power Adapter** (`energy.stock` / `deposit` / `withdraw`) |
-| Watts for **your** machine | Interface Power supply + `energyProtocol` `"dorios"` or `"ipc"` |
+| Your machine powered by a Machine Interface | Interface Power supply + `energyProtocol` `"dorios"` or `"ipc"` |
+| Watts directly into/out of DNS's power network | A **Power Adapter** (`energy.stock` / `deposit` / `withdraw`) |
 
 Start: [Installation](Installation) · [Handshake](Handshake) · [Performance](Performance)
 
-Do not persist Interface or Power Adapter coordinates. Pairing is DNS-owned; you latch **your** machine cells only ([Pairing, wake, outputs](Pairing-and-Wake)).
+Do not persist Interface coordinates. Machine pairing is DNS-owned. You keep track of **your** machine's blocks only ([Pairing, wake, outputs](Pairing-and-Wake)).
