@@ -1,8 +1,6 @@
 # Energy
 
-Public drop-in: [mcbe-dns-peer-client](https://github.com/xXDMOGXx/mcbe-dns-peer-client) (`dns-peer-client.js` from that repo’s Releases). Copy `mcbe-ipc` into your pack.
-
-Find locators with `block.hasTag("xxdmogxx_dns:gateway")` or `block.hasTag("xxdmogxx_dns:energy_port")`. Power Adapter also has `dorios:energy` for UtilityCraft cables.
+Find locators with `block.hasTag("xxdmogxx_dns:energy_port")`. Power Adapter also has `dorios:energy` for UtilityCraft cables.
 
 ## Machine Interface (`energyProtocol`)
 
