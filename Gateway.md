@@ -1,5 +1,7 @@
 # Gateway storage
 
+Determine if block is gateway with `block.hasTag("xxdmogxx_dns:gateway")`.
+
 For `stock`, `list`, `deposit`, `withdraw` use `at` = a **Gateway** block on a live data network. Any other block coord returns `err: "no_gateway"`.
 
 At most **64** items per deposit/withdraw. You are given the real ItemStack.
