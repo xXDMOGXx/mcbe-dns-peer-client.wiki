@@ -1,25 +1,39 @@
 # Pairing, wake, outputs
 
-DNS `send`s `dnspeer.pair` / `dnspeer.unpair` at **your machine** Locator when the Interface↔cell link is created or destroyed. It does **not** replay every pair on `dnspeer.ready`. Power supply off is **not** unpair.
+When a Machine Interface pairs or unpairs with **your** machine, the client tells you (`onPair` / `onUnpair`). It does not re-send those after world load. Turning **Power supply** off is not unpair.
 
-`createBedrockClient()` remembers that in your world DPs (load-once into RAM).
+Pair entries are stored in **your** pack’s world dynamic properties. Each behavior pack has its own (UUID-isolated). DNS cannot clear that entry when your block breaks, so you call `forgetPair`. The client also unsubscribes machine pull on unpair and on `forgetPair`. Adapter pull/push are not tied to the machine pair — leave them.
+
+Unpair does **not** abort the job. Interface insert, drain, and Interface energy stop. Finish locally if you already have enough energy. `outputsReady` while unpaired returns `unpaired` (no drain). On re-pair, subscribe pull again if the tank still has room or a job is still running.
+
+After **world reload**, `isPaired` is true for machines you already remembered, but `onPair` does not fire and energy subscriptions are gone. Re-subscribe and inspect your own blocks for jobs — see [Installation](Installation).
 
 ```ts
 dns.onPair((at) => {
-  void dns.subscribeEnergy(at, wantPerTick);
+  // new pair this world load — if the buffer has room, or a job there is still running:
+  void dns.subscribeEnergyPull(at, wantPerTick);
 });
-dns.onUnpair((at) => {
-  void dns.unsubscribeEnergy(at);
-});
-dns.onWake((at) => { /* insert landed, or drain moved items — check whether a job can start */ });
 
-const ready = await dns.outputsReady(machine);
-// unpaired → err "unpaired", no drain
-// paired → ok even if DNS cannot take items yet
+dns.onUnpair((at) => {
+  // keep your job at `at`; do not unsubscribe Adapter pull/push
+});
+
+dns.onWake((at) => {
+  // insert landed, or a drain actually moved items — start or inspect your job at `at`
+});
+
+void dns.outputsReady(at); // once when that job finishes; do not retry
 ```
 
-**`outputsReady`**: invoke **once** when a job finishes (`signal: true`). Do not retry. If the network cannot deposit yet, DNS keeps `pendingOutputsReady` and retries on a later storage or power mutation (not a quiet tick).
+On **your** block break (DNS does not see it). Skip if this is not your type, or `!dns.isPaired(at)`:
 
-**`wake`**: after insert, and after a drain that **moved** items.
+```ts
+if (dns.isPaired(at)) dns.forgetPair(at); // your pack’s pair entry + machine pull
+// drop that machine’s local job state
+```
 
-**Your block break**: DNS cannot run your `onBreak`. Call `forgetPair(at)`, `unsubscribeEnergy(at)`, and drop local job state. Also treat `err: "unpaired"` on `outputsReady` / `subscribeEnergy` as a stale latch (you were down when we unpaired).
+Treat `err: "unpaired"` on `outputsReady` / `subscribeEnergyPull` as a stale pair (you missed unpair). Call `forgetPair` so your dynamic-property entry is removed and pull is dropped.
+
+**`outputsReady`:** call **once** when a job finishes (`signal: true`). If the network cannot deposit yet, DNS keeps the request and retries when storage or power unblocks. You get `wake` if items actually moved.
+
+**`wake`:** after insert, and after a drain that **moved** items.
