@@ -14,8 +14,6 @@ import { createBedrockClient } from "./dns-peer-client.js";
 
 ## npm (bundlers)
 
-When `@mcbe-dns-peer/client` is published:
-
 ```bash
 npm install @mcbe-dns-peer/client mcbe-ipc
 ```
@@ -23,8 +21,6 @@ npm install @mcbe-dns-peer/client mcbe-ipc
 ```ts
 import { createBedrockClient } from "@mcbe-dns-peer/client/bedrock";
 ```
-
-Until then, use the Release JS above. Either way, `mcbe-ipc` still lives in **your** pack.
 
 ## World load
 

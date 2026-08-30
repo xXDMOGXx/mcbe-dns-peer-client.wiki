@@ -8,7 +8,11 @@ import { createBedrockClient } from "./dns-peer-client.js";
 const dns = createBedrockClient();
 ```
 
-Bundler, when the npm package is published: `import { createBedrockClient } from "@mcbe-dns-peer/client/bedrock"`.
+Bundler:
+
+```ts
+import { createBedrockClient } from "@mcbe-dns-peer/client/bedrock";
+```
 
 Get `dns-peer-client.js` from [mcbe-dns-peer-client Releases](https://github.com/xXDMOGXx/mcbe-dns-peer-client/releases).
 
